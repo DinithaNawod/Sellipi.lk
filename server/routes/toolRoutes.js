@@ -3,7 +3,7 @@ import multer from 'multer';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { translateImage } from '../controllers/toolController.js';
+import { translateImage, translateBatch } from '../controllers/toolController.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -38,8 +38,17 @@ const toolLimiter = rateLimit({
   message: { message: 'Too many requests, please try again in a minute.' },
 });
 
+const batchTranslateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many translation requests. Please try again in a minute.' },
+});
+
 const router = Router();
 
 router.post('/translate-image', toolLimiter, upload.single('image'), translateImage);
+router.post('/translate-batch', batchTranslateLimiter, translateBatch);
 
 export default router;

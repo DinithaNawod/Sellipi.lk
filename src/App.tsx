@@ -16,6 +16,7 @@ const MapView = lazy(() => import('./pages/MapView'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminRegister = lazy(() => import('./pages/AdminRegister'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
@@ -26,10 +27,13 @@ const AdminOverview = lazy(() => import('./pages/AdminOverview'));
 const AdminUsers = lazy(() => import('./pages/AdminUsers'));
 const AdminNotes = lazy(() => import('./pages/AdminNotes'));
 const AdminContent = lazy(() => import('./pages/AdminContent'));
+const AdminEvents = lazy(() => import('./pages/AdminEvents'));
+const AdminNotices = lazy(() => import('./pages/AdminNotices'));
+const AdminPartners = lazy(() => import('./pages/AdminPartners'));
 
 function SiteLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const authPage = pathname === '/admin/login' || pathname === '/admin/register';
+  const authPage = pathname === '/admin/login' || pathname === '/admin/register' || pathname === '/forgot-password';
   return <div className="app-shell">{!authPage && <Navbar />}{children}{!authPage && <Footer />}</div>;
 }
 
@@ -58,6 +62,7 @@ function App() {
             <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/register" element={<AdminRegister />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route
               path="/admin"
               element={
@@ -71,6 +76,9 @@ function App() {
               <Route path="notes" element={<AdminNotes />} />
               <Route path="content" element={<AdminContent />} />
               <Route path="inscriptions" element={<AdminDashboard />} />
+              <Route path="events" element={<AdminEvents />} />
+              <Route path="notices" element={<AdminNotices />} />
+              <Route path="partners" element={<AdminPartners />} />
             </Route>
             <Route path="*" element={<main className="empty-page"><h1>Page not found</h1><Link className="primary-button" to="/">Back to Home</Link></main>} />
           </Routes>

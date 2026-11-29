@@ -12,6 +12,7 @@ import authRoutes from "./routes/authRoutes.js"
 import toolRoutes from "./routes/toolRoutes.js"
 import adminRoutes from "./routes/adminRoutes.js"
 import noteRoutes from "./routes/noteRoutes.js"
+import communityRoutes from "./routes/communityRoutes.js"
 import { getSiteContent } from './controllers/siteContentController.js';
 import { errorHandler } from "./middleware/errorHandler.js"
 import Inscription from "./models/Inscription.js"
@@ -28,7 +29,7 @@ if (!process.env.JWT_SECRET) {
 
 // Ensure upload directories exist so image processing / OCR don't fail with ENOENT
 const UPLOADS_DIR = path.join(__dirname, "uploads")
-for (const sub of ["originals", "processed", "videos"]) {
+for (const sub of ["originals", "processed", "videos", "media"]) {
   fs.mkdirSync(path.join(UPLOADS_DIR, sub), { recursive: true })
 }
 
@@ -57,6 +58,7 @@ app.use("/api/inscriptions", inscriptionRoutes)
 app.use("/api/tools", toolRoutes)
 app.use("/api/admin", adminRoutes)
 app.use("/api/notes", noteRoutes)
+app.use("/api/community", communityRoutes)
 app.get('/api/site-content', getSiteContent);
 
 app.get("/api/health", (req, res) => {

@@ -37,7 +37,7 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(response => response, error => {
   if (error.response?.status === 401 || error.response?.data?.code === 'ACCOUNT_SUSPENDED') {
-    if (!['/auth/login', '/auth/register'].includes(error.config?.url)) window.dispatchEvent(new Event('sellipi:unauthorized'));
+    if (!['/auth/login', '/auth/register', '/auth/forgot-password', '/auth/reset-password'].includes(error.config?.url)) window.dispatchEvent(new Event('sellipi:unauthorized'));
   }
   return Promise.reject(error);
 });
@@ -206,6 +206,17 @@ export const translateImageFile = async (
   return data;
 };
 
+export const translateBatchTexts = async (
+  texts: string[],
+  targetLang: 'si' | 'en' = 'si'
+): Promise<Record<string, string>> => {
+  const { data } = await api.post<{ translations: Record<string, string> }>('/tools/translate-batch', {
+    texts,
+    targetLang,
+  });
+  return data.translations || {};
+};
+
 // ---- Auth ----
 export type UserRole = 'user' | 'academic' | 'admin';
 export interface SessionUser {
@@ -237,6 +248,16 @@ export const registerAdmin = async (
 
 export async function fetchCurrentUser(): Promise<SessionUser> {
   const { data } = await api.get<SessionUser>('/auth/me');
+  return data;
+}
+
+export async function requestPasswordReset(email: string): Promise<{ message: string; devResetCode?: string }> {
+  const { data } = await api.post<{ message: string; devResetCode?: string }>('/auth/forgot-password', { email });
+  return data;
+}
+
+export async function confirmPasswordReset(email: string, code: string, newPassword: string): Promise<{ message: string }> {
+  const { data } = await api.post<{ message: string }>('/auth/reset-password', { email, code, newPassword });
   return data;
 }
 
@@ -282,4 +303,200 @@ export async function fetchReviewNotes(status: NoteStatus, page = 1): Promise<No
 }
 export async function reviewAcademicNote(id: string, status: 'approved' | 'rejected', expectedStatus: NoteStatus, moderationReason: string): Promise<{ message: string }> {
   const { data } = await api.patch<{ message: string }>(`/admin/notes/${id}`, { status, expectedStatus, moderationReason }); return data;
+}
+
+// ---- Events, Notices & Partners ----
+
+export interface SiteEvent {
+  _id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  description: string;
+  imageUrl: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type NoticeCategory = 'Special Notice' | 'Announcement' | 'Urgent' | 'General';
+
+export interface SiteNotice {
+  _id: string;
+  title: string;
+  content: string;
+  category: NoticeCategory;
+  date: string;
+  isPinned: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SitePartner {
+  _id: string;
+  name: string;
+  imageUrl: string;
+  order: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function fetchPublicEvents(): Promise<SiteEvent[]> {
+  const { data } = await api.get<{ events: SiteEvent[] }>('/community/events');
+  return data.events;
+}
+
+export async function fetchPublicNotices(): Promise<SiteNotice[]> {
+  const { data } = await api.get<{ notices: SiteNotice[] }>('/community/notices');
+  return data.notices;
+}
+
+export async function fetchPublicPartners(): Promise<SitePartner[]> {
+  const { data } = await api.get<{ partners: SitePartner[] }>('/community/partners');
+  return data.partners;
+}
+
+export async function fetchAdminEvents(): Promise<SiteEvent[]> {
+  const { data } = await api.get<{ events: SiteEvent[] }>('/admin/events');
+  return data.events;
+}
+
+export async function createAdminEvent(payload: {
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  description: string;
+  isActive: boolean;
+  imageFile?: File | null;
+}): Promise<SiteEvent> {
+  const formData = new FormData();
+  formData.append('title', payload.title);
+  formData.append('date', payload.date);
+  formData.append('time', payload.time);
+  formData.append('location', payload.location);
+  formData.append('description', payload.description);
+  formData.append('isActive', String(payload.isActive));
+  if (payload.imageFile) formData.append('image', payload.imageFile);
+  const { data } = await api.post<{ event: SiteEvent }>('/admin/events', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data.event;
+}
+
+export async function updateAdminEvent(
+  id: string,
+  payload: {
+    title: string;
+    date: string;
+    time: string;
+    location: string;
+    description: string;
+    isActive: boolean;
+    imageFile?: File | null;
+    removeImage?: boolean;
+  }
+): Promise<SiteEvent> {
+  const formData = new FormData();
+  formData.append('title', payload.title);
+  formData.append('date', payload.date);
+  formData.append('time', payload.time);
+  formData.append('location', payload.location);
+  formData.append('description', payload.description);
+  formData.append('isActive', String(payload.isActive));
+  if (payload.removeImage) formData.append('removeImage', 'true');
+  if (payload.imageFile) formData.append('image', payload.imageFile);
+  const { data } = await api.put<{ event: SiteEvent }>(`/admin/events/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data.event;
+}
+
+export async function deleteAdminEvent(id: string): Promise<void> {
+  await api.delete(`/admin/events/${id}`);
+}
+
+export async function fetchAdminNotices(): Promise<SiteNotice[]> {
+  const { data } = await api.get<{ notices: SiteNotice[] }>('/admin/notices');
+  return data.notices;
+}
+
+export async function createAdminNotice(payload: {
+  title: string;
+  content: string;
+  category: NoticeCategory;
+  date: string;
+  isPinned: boolean;
+  isActive: boolean;
+}): Promise<SiteNotice> {
+  const { data } = await api.post<{ notice: SiteNotice }>('/admin/notices', payload);
+  return data.notice;
+}
+
+export async function updateAdminNotice(
+  id: string,
+  payload: {
+    title: string;
+    content: string;
+    category: NoticeCategory;
+    date: string;
+    isPinned: boolean;
+    isActive: boolean;
+  }
+): Promise<SiteNotice> {
+  const { data } = await api.put<{ notice: SiteNotice }>(`/admin/notices/${id}`, payload);
+  return data.notice;
+}
+
+export async function deleteAdminNotice(id: string): Promise<void> {
+  await api.delete(`/admin/notices/${id}`);
+}
+
+export async function fetchAdminPartners(): Promise<SitePartner[]> {
+  const { data } = await api.get<{ partners: SitePartner[] }>('/admin/partners');
+  return data.partners;
+}
+
+export async function createAdminPartner(payload: {
+  name: string;
+  order: number;
+  isActive: boolean;
+  imageFile: File;
+}): Promise<SitePartner> {
+  const formData = new FormData();
+  formData.append('name', payload.name);
+  formData.append('order', String(payload.order));
+  formData.append('isActive', String(payload.isActive));
+  formData.append('image', payload.imageFile);
+  const { data } = await api.post<{ partner: SitePartner }>('/admin/partners', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data.partner;
+}
+
+export async function updateAdminPartner(
+  id: string,
+  payload: {
+    name: string;
+    order: number;
+    isActive: boolean;
+    imageFile?: File | null;
+  }
+): Promise<SitePartner> {
+  const formData = new FormData();
+  formData.append('name', payload.name);
+  formData.append('order', String(payload.order));
+  formData.append('isActive', String(payload.isActive));
+  if (payload.imageFile) formData.append('image', payload.imageFile);
+  const { data } = await api.put<{ partner: SitePartner }>(`/admin/partners/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data.partner;
+}
+
+export async function deleteAdminPartner(id: string): Promise<void> {
+  await api.delete(`/admin/partners/${id}`);
 }

@@ -49,3 +49,41 @@ Translate the following ancient Sri Lankan inscription text${scriptContext}:
 
   return combined || responseText;
 }
+
+/**
+ * Batch-translates an array of dynamic website texts into Sinhala ('si') or English ('en')
+ * in a SINGLE Gemini request. Returns an array of translated strings matching input order.
+ */
+export async function translateUiTexts(texts, targetLang = 'si') {
+  if (!Array.isArray(texts) || texts.length === 0) return [];
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error('GEMINI_API_KEY is not configured');
+  }
+
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
+
+  const langName = targetLang === 'si' ? 'natural, accurate Sri Lankan Sinhala (සිංහල)' : 'clear modern English';
+  const prompt = `You are a professional translator for Sellipi.lk, a Sri Lankan ancient inscriptions digital archive.
+Translate EVERY string in the JSON array below into ${langName}.
+
+Rules:
+- Return ONLY a valid JSON array of strings with the EXACT SAME number of items and order as the input array.
+- Do not include markdown code fences, commentary, or extra keys.
+- Preserve numbers, inscription codes (e.g. "1204", "3 CBC – 1 CCE"), and proper place names accurately in the target script.
+- If an item is already in the target language, return it unchanged.
+
+Input JSON array:
+${JSON.stringify(texts)}`;
+
+  const result = await model.generateContent(prompt);
+  const raw = result.response.text().trim();
+  const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+  const parsed = JSON.parse(cleaned);
+  if (!Array.isArray(parsed) || parsed.length !== texts.length) {
+    throw new Error('Unexpected translation batch response shape');
+  }
+
+  return parsed.map((item, idx) => (typeof item === 'string' && item.trim() ? item.trim() : texts[idx]));
+}

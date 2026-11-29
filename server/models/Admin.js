@@ -9,6 +9,8 @@ const adminSchema = new mongoose.Schema(
     role: { type: String, enum: ['user', 'academic', 'admin'], default: 'user' },
     status: { type: String, enum: ['active', 'suspended'], default: 'active' },
     institution: { type: String, trim: true, maxlength: 200, default: '' },
+    resetPasswordTokenHash: { type: String, default: null },
+    resetPasswordExpires: { type: Date, default: null },
   },
   { timestamps: true }
 );

@@ -3,7 +3,7 @@ import multer from 'multer';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { translateImage, translateBatch } from '../controllers/toolController.js';
+import { translateImage, translateRawText, translateBatch, getBrahmiModelStatus } from '../controllers/toolController.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -49,6 +49,8 @@ const batchTranslateLimiter = rateLimit({
 const router = Router();
 
 router.post('/translate-image', toolLimiter, upload.single('image'), translateImage);
+router.post('/translate-text', toolLimiter, translateRawText);
 router.post('/translate-batch', batchTranslateLimiter, translateBatch);
+router.get('/brahmi-model-info', getBrahmiModelStatus);
 
 export default router;

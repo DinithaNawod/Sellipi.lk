@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { processImage } from '../utils/imageProcessor.js';
 import { runOcr } from '../utils/ocrEngine.js';
+import { getBrahmiModelInfo } from '../utils/brahmiClassifier.js';
 import { translateText, translateUiTexts } from '../utils/translator.js';
 import TranslationCache from '../models/TranslationCache.js';
 
@@ -26,40 +27,97 @@ export const translateImage = async (req, res, next) => {
     }
 
     const scriptType = req.body.scriptType || '';
+    const requestedEngine = ['auto', 'brahmi', 'tesseract'].includes(req.body.ocrEngine)
+      ? req.body.ocrEngine
+      : 'auto';
+    const skipTranslation =
+      req.body.skipTranslation === 'true' || req.body.skipTranslation === true;
 
     const originalUrl = `/uploads/originals/${req.file.filename}`;
     const processedFilename = `processed_${req.file.filename.replace(/\.[^.]+$/, '.png')}`;
     const processedPath = path.join(UPLOADS_DIR, 'processed', processedFilename);
     const processedUrl = `/uploads/processed/${processedFilename}`;
 
+    const tStart = performance.now();
     // Enhance the image for OCR (grayscale -> contrast -> blur -> Otsu binarize)
     await processImage(req.file.path, processedPath);
+    const tEnhance = performance.now();
 
-    // OCR runs on the enhanced image for better accuracy
-    const { text, confidence } = await runOcr(processedPath);
+    // Run OCR (uses custom Brahmi ONNX model for Brahmi scripts / fallback, or Tesseract)
+    const { text, confidence, engine, phoneticText, glyphs } = await runOcr(processedPath, {
+      scriptType,
+      engine: requestedEngine,
+      originalImagePath: req.file.path,
+    });
+    const tOcr = performance.now();
 
-    // Translation is best-effort: a failure here (e.g. missing API key) must not
-    // discard the OCR result the user is waiting for.
+    // Translation is best-effort: a failure or timeout here must never
+    // discard or stall the OCR result the user is waiting for.
     let translation = '';
     let translationError = '';
-    if (text.trim()) {
+    if (engine === 'brahmi-onnx' && Array.isArray(glyphs) && glyphs.length === 1) {
+      // Single isolated Brahmi character: respond instantly without waiting on Gemini
+      const g = glyphs[0];
+      const alts = (g.top3 || [])
+        .slice(1)
+        .map((c) => `${c.sinhala} (${c.phonetic} ${c.confidence}%)`)
+        .join(', ');
+      translation = [
+        `[සිංහල] හඳුනාගත් බ්‍රාහ්මී අක්ෂරය: "${g.sinhala}" (${g.phonetic}) — විශ්වාසනීයත්වය ${g.confidence}%`,
+        `[English] Identified single Brahmi character: "${g.sinhala}" (phonetic: ${g.phonetic}, confidence: ${g.confidence}%).`,
+        alts ? `[Top Alternatives] ${alts}` : '',
+        `[Note] Upload a multi-character Brahmi word or inscription line for full sentence translation.`,
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+    } else if (!skipTranslation && text.trim()) {
       try {
-        translation = await translateText(text, scriptType);
+        translation = await translateText(text, scriptType || (engine === 'brahmi-onnx' ? 'Early Brahmi' : ''));
       } catch (err) {
         translationError = err instanceof Error ? err.message : 'Translation failed';
       }
-    } else {
+    } else if (!text.trim()) {
       translationError = 'No readable text was detected in the image.';
     }
+    const tEnd = performance.now();
+
+    console.log(
+      `[translate-image] enhance=${Math.round(tEnhance - tStart)}ms ocr=${Math.round(tOcr - tEnhance)}ms (${engine}) translate=${Math.round(tEnd - tOcr)}ms total=${Math.round(tEnd - tStart)}ms`
+    );
 
     res.json({
       imageUrl: originalUrl,
       imageProcessedUrl: processedUrl,
       text,
       confidence,
+      ocrEngine: engine,
+      phoneticText: phoneticText || '',
+      glyphs: glyphs || [],
       translation,
       translationError,
     });
+  } catch (err) { next(err); }
+};
+
+// Standalone async text translation endpoint used after OCR returns immediately.
+export const translateRawText = async (req, res, next) => {
+  try {
+    const { text, scriptType = '' } = req.body || {};
+    if (typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ message: 'Provide text to translate.' });
+    }
+    const translation = await translateText(text.trim(), scriptType);
+    res.json({ translation });
+  } catch (err) {
+    res.status(502).json({
+      message: err instanceof Error ? err.message : 'Translation failed',
+    });
+  }
+};
+
+export const getBrahmiModelStatus = async (req, res, next) => {
+  try {
+    res.json(getBrahmiModelInfo());
   } catch (err) { next(err); }
 };
 

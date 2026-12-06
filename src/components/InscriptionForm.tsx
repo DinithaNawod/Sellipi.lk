@@ -76,6 +76,7 @@ export default function InscriptionForm({ initial, onSubmit, onCancel, isSubmitt
   const [uploadStatus, setUploadStatus] = useState<AiStatus>('idle');
   const [ocrStatus, setOcrStatus] = useState<AiStatus>('idle');
   const [ocrConfidence, setOcrConfidence] = useState<number | null>(null);
+  const [ocrEngineUsed, setOcrEngineUsed] = useState<string>('');
   const [translateStatus, setTranslateStatus] = useState<AiStatus>('idle');
   const [aiError, setAiError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -206,9 +207,10 @@ export default function InscriptionForm({ initial, onSubmit, onCancel, isSubmitt
     setOcrStatus('loading');
     setAiError('');
     try {
-      const { text, confidence } = await runOcr(inscriptionId);
+      const { text, confidence, ocrEngine } = await runOcr(inscriptionId);
       setForm((prev) => ({ ...prev, contentRaw: text }));
       setOcrConfidence(confidence);
+      setOcrEngineUsed(ocrEngine || '');
       setOcrStatus('done');
     } catch (err: unknown) {
       setAiError(getApiErrorMessage(err, 'OCR failed'));
@@ -535,7 +537,7 @@ export default function InscriptionForm({ initial, onSubmit, onCancel, isSubmitt
                   ocrConfidence >= 70 ? 'bg-green-100 text-green-700' :
                   ocrConfidence >= 40 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
                 }`}>
-                  {ocrConfidence}% confidence
+                  {ocrEngineUsed === 'brahmi-onnx' ? 'Brahmi AI · ' : ''}{ocrConfidence}% confidence
                 </span>
               )}
               <AiButton

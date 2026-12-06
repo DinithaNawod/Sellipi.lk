@@ -13,6 +13,8 @@ Rules:
   ENGLISH: <English translation>
   CONTEXT: <1-2 sentences of historical context>`;
 
+const TRANSLATE_TIMEOUT_MS = 45000;
+
 export async function translateText(ancientText, scriptType = '') {
   if (!process.env.GEMINI_API_KEY) {
     throw new Error('GEMINI_API_KEY is not configured');
@@ -30,7 +32,15 @@ Translate the following ancient Sri Lankan inscription text${scriptContext}:
 
 "${ancientText}"`;
 
-  const result = await model.generateContent(prompt);
+  const result = await Promise.race([
+    model.generateContent(prompt),
+    new Promise((_, reject) =>
+      setTimeout(
+        () => reject(new Error('Translation timed out (45s). You can click Retry to try again.')),
+        TRANSLATE_TIMEOUT_MS
+      )
+    ),
+  ]);
   const responseText = result.response.text().trim();
 
   // Parse structured response

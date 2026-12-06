@@ -1,0 +1,52 @@
+{
+  "device": "cpu",
+  "img_size": 64,
+  "num_classes": 28,
+  "total_images": 494,
+  "corrupt_images": 0,
+  "split": {
+    "train": 344,
+    "val": 76,
+    "test": 74
+  },
+  "models": {
+    "CompactCNN": {
+      "params": 395516,
+      "train_seconds": 217.79,
+      "val": {
+        "accuracy": 0.7368,
+        "top3_accuracy": 0.8553,
+        "macro_f1": 0.6297,
+        "weighted_f1": 0.7143
+      },
+      "test": {
+        "accuracy": 0.6486,
+        "top3_accuracy": 0.8514,
+        "macro_f1": 0.5069,
+        "weighted_f1": 0.6179
+      }
+    },
+    "MobileNetV3": {
+      "params": 1546556,
+      "train_seconds": 176.95,
+      "val": {
+        "accuracy": 0.7632,
+        "top3_accuracy": 0.8553,
+        "macro_f1": 0.6329,
+        "weighted_f1": 0.742
+      },
+      "test": {
+        "accuracy": 0.7297,
+        "top3_accuracy": 0.8378,
+        "macro_f1": 0.5858,
+        "weighted_f1": 0.6972
+      }
+    }
+  },
+  "best_model": "MobileNetV3",
+  "onnx": {
+    "max_abs_diff": 1.5e-05,
+    "latency_ms": 1.49868,
+    "size_mb": 5.913312
+  }
+}

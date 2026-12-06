@@ -26,3 +26,9 @@ server/.env
 *.njsproj
 *.sln
 *.sw?
+
+# ML virtual environment, cache & local raw dataset copies
+ml/.venv/
+ml/__pycache__/
+ml/data/
+ml/.cache/

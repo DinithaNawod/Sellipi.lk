@@ -122,23 +122,34 @@ function enhanceContrast(data) {
 }
 
 export async function processImage(inputPath, outputPath) {
-  const img = await loadImage(inputPath);
-  const canvas = createCanvas(img.width, img.height);
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0);
+  const img = await loadImage(await fs.readFile(inputPath));
+  // Cap huge scans/drawings (e.g. 2000x3000px) to 1200px max side so preprocessing stays <100ms
+  const MAX_DIM = 1200;
+  const scale = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
+  const width = Math.max(1, Math.round(img.width * scale));
+  const height = Math.max(1, Math.round(img.height * scale));
 
-  const imageData = ctx.getImageData(0, 0, img.width, img.height);
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext('2d');
+  // Composite transparent PNGs onto clean white before grayscale/Otsu
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const imageData = ctx.getImageData(0, 0, width, height);
   let pixels = imageData.data;
 
   // Pipeline: grayscale → contrast enhance → gaussian blur → otsu binarize
   pixels = toGrayscale(pixels);
   pixels = enhanceContrast(pixels);
-  pixels = applyGaussianBlur(pixels, img.width, img.height, 1);
-  const threshold = otsuThreshold(pixels, img.width, img.height);
+  pixels = applyGaussianBlur(pixels, width, height, 1);
+  const threshold = otsuThreshold(pixels, width, height);
   pixels = applyBinarization(pixels, threshold);
 
   // Write back
-  const outData = ctx.createImageData(img.width, img.height);
+  const outData = ctx.createImageData(width, height);
   outData.data.set(pixels);
   ctx.putImageData(outData, 0, 0);
 

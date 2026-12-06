@@ -216,8 +216,26 @@ export const ocrInscription = async (req, res, next) => {
       imagePath = imageUrl;
     }
 
-    const { text, confidence } = await runOcr(imagePath);
-    res.json({ text, confidence });
+    const originalImagePath = inscription.imageUrl?.startsWith('/uploads/')
+      ? path.join(UPLOADS_DIR, '..', inscription.imageUrl)
+      : '';
+
+    const requestedEngine = ['auto', 'brahmi', 'tesseract'].includes(req.body?.ocrEngine)
+      ? req.body.ocrEngine
+      : 'auto';
+
+    const { text, confidence, engine, phoneticText, glyphs } = await runOcr(imagePath, {
+      scriptType: inscription.scriptType || '',
+      engine: requestedEngine,
+      originalImagePath,
+    });
+    res.json({
+      text,
+      confidence,
+      ocrEngine: engine,
+      phoneticText: phoneticText || '',
+      glyphs: glyphs || [],
+    });
   } catch (err) { next(err); }
 };
 

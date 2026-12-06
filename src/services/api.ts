@@ -107,9 +107,31 @@ export interface PublicStats {
   languages: number;
 }
 
+export type OcrEngineMode = 'auto' | 'brahmi' | 'tesseract';
+
+export interface BrahmiGlyphCandidate {
+  index: number;
+  sinhala: string;
+  phonetic: string;
+  folder: string;
+  confidence: number;
+}
+
+export interface BrahmiGlyphPrediction {
+  sinhala: string;
+  phonetic: string;
+  folder: string;
+  confidence: number;
+  top3: BrahmiGlyphCandidate[];
+  bbox: { x: number; y: number; width: number; height: number };
+}
+
 export interface OcrResult {
   text: string;
   confidence: number;
+  ocrEngine?: 'brahmi-onnx' | 'tesseract';
+  phoneticText?: string;
+  glyphs?: BrahmiGlyphPrediction[];
 }
 
 export interface UploadResult {
@@ -123,6 +145,9 @@ export interface ImageTranslateResult {
   imageProcessedUrl: string;
   text: string;
   confidence: number;
+  ocrEngine?: 'brahmi-onnx' | 'tesseract';
+  phoneticText?: string;
+  glyphs?: BrahmiGlyphPrediction[];
   translation: string;
   translationError: string;
 }
@@ -181,8 +206,8 @@ export const uploadInscriptionImage = async (id: string, file: File): Promise<Up
   return data;
 };
 
-export const runOcr = async (id: string): Promise<OcrResult> => {
-  const { data } = await api.post<OcrResult>(`/inscriptions/${id}/ocr`);
+export const runOcr = async (id: string, ocrEngine?: OcrEngineMode): Promise<OcrResult> => {
+  const { data } = await api.post<OcrResult>(`/inscriptions/${id}/ocr`, ocrEngine ? { ocrEngine } : {});
   return data;
 };
 
@@ -195,13 +220,28 @@ export const translateInscription = async (id: string, text?: string): Promise<{
 // No auth, no saved inscription required.
 export const translateImageFile = async (
   file: File,
-  scriptType?: string
+  scriptType?: string,
+  ocrEngine?: OcrEngineMode,
+  skipTranslation = false
 ): Promise<ImageTranslateResult> => {
   const formData = new FormData();
   formData.append('image', file);
   if (scriptType) formData.append('scriptType', scriptType);
+  if (ocrEngine) formData.append('ocrEngine', ocrEngine);
+  if (skipTranslation) formData.append('skipTranslation', 'true');
   const { data } = await api.post<ImageTranslateResult>('/tools/translate-image', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+};
+
+export const translateDetectedText = async (
+  text: string,
+  scriptType?: string
+): Promise<{ translation: string }> => {
+  const { data } = await api.post<{ translation: string }>('/tools/translate-text', {
+    text,
+    scriptType: scriptType || '',
   });
   return data;
 };

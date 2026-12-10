@@ -2,31 +2,10 @@ import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin.js';
 import { publicAccount, accountStatus } from '../utils/accounts.js';
+import { sendPasswordResetEmail } from '../utils/mailer.js';
 
 function hashResetCode(code) {
   return crypto.createHash('sha256').update(String(code)).digest('hex');
-}
-
-async function sendResetEmailIfConfigured(to, code) {
-  if (!process.env.RESEND_API_KEY) return false;
-  const from = process.env.EMAIL_FROM || 'Sellipi.lk <onboarding@resend.dev>';
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject: 'Sellipi.lk — Password Reset Code',
-      html: `<p>Your Sellipi.lk password reset code is:</p><h2 style="letter-spacing:4px;color:#880404">${code}</h2><p>This code expires in 15 minutes. If you did not request a password reset, you can safely ignore this email.</p>`,
-    }),
-  });
-  if (!res.ok) {
-    throw new Error(`Email delivery failed (${res.status})`);
-  }
-  return true;
 }
 
 function session(account) {
@@ -91,7 +70,7 @@ export async function forgotPassword(req, res, next) {
 
     let emailSent = false;
     try {
-      emailSent = await sendResetEmailIfConfigured(normalizedEmail, code);
+      emailSent = await sendPasswordResetEmail(normalizedEmail, code);
     } catch (mailErr) {
       console.error(`Password reset email failed for ${normalizedEmail}: ${mailErr.message}`);
     }

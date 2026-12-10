@@ -84,115 +84,185 @@
     "count": 7
   },
   {
+    "folder": "HA - හ",
+    "phonetic": "HA",
+    "sinhala": "හ",
+    "index": 12,
+    "count": 32
+  },
+  {
     "folder": "I - ඉ",
     "phonetic": "I",
     "sinhala": "ඉ",
-    "index": 12,
+    "index": 13,
     "count": 15
   },
   {
     "folder": "I - ඊ",
     "phonetic": "I",
     "sinhala": "ඊ",
-    "index": 13,
+    "index": 14,
     "count": 3
   },
   {
     "folder": "JA - ජ",
     "phonetic": "JA",
     "sinhala": "ජ",
-    "index": 14,
+    "index": 15,
     "count": 26
   },
   {
     "folder": "JHA - ඣ",
     "phonetic": "JHA",
     "sinhala": "ඣ",
-    "index": 15,
+    "index": 16,
     "count": 7
   },
   {
     "folder": "KA - ක",
     "phonetic": "KA",
     "sinhala": "ක",
-    "index": 16,
+    "index": 17,
     "count": 30
   },
   {
     "folder": "KHA - ඛ",
     "phonetic": "KHA",
     "sinhala": "ඛ",
-    "index": 17,
+    "index": 18,
     "count": 8
+  },
+  {
+    "folder": "LA - ල",
+    "phonetic": "LA",
+    "sinhala": "ල",
+    "index": 19,
+    "count": 32
+  },
+  {
+    "folder": "LA - ළ",
+    "phonetic": "LA",
+    "sinhala": "ළ",
+    "index": 20,
+    "count": 21
+  },
+  {
+    "folder": "MA - ම",
+    "phonetic": "MA",
+    "sinhala": "ම",
+    "index": 21,
+    "count": 33
   },
   {
     "folder": "NA - ණ",
     "phonetic": "NA",
     "sinhala": "ණ",
-    "index": 18,
+    "index": 22,
     "count": 30
   },
   {
     "folder": "NA - න",
     "phonetic": "NA",
     "sinhala": "න",
-    "index": 19,
+    "index": 23,
     "count": 33
   },
   {
     "folder": "O - ඔ",
     "phonetic": "O",
     "sinhala": "ඔ",
-    "index": 20,
+    "index": 24,
     "count": 5
   },
   {
     "folder": "PA - ප",
     "phonetic": "PA",
     "sinhala": "ප",
-    "index": 21,
+    "index": 25,
     "count": 33
   },
   {
     "folder": "PHA - ඵ",
     "phonetic": "PHA",
     "sinhala": "ඵ",
-    "index": 22,
+    "index": 26,
     "count": 2
+  },
+  {
+    "folder": "RA - ර",
+    "phonetic": "RA",
+    "sinhala": "ර",
+    "index": 27,
+    "count": 33
+  },
+  {
+    "folder": "SA - ස",
+    "phonetic": "SA",
+    "sinhala": "ස",
+    "index": 28,
+    "count": 30
+  },
+  {
+    "folder": "SHA - ශ",
+    "phonetic": "SHA",
+    "sinhala": "ශ",
+    "index": 29,
+    "count": 14
+  },
+  {
+    "folder": "SHA - ෂ",
+    "phonetic": "SHA",
+    "sinhala": "ෂ",
+    "index": 30,
+    "count": 5
   },
   {
     "folder": "TA - ට",
     "phonetic": "TA",
     "sinhala": "ට",
-    "index": 23,
+    "index": 31,
     "count": 27
   },
   {
     "folder": "TA - ත",
     "phonetic": "TA",
     "sinhala": "ත",
-    "index": 24,
+    "index": 32,
     "count": 33
   },
   {
     "folder": "THA - ඨ",
     "phonetic": "THA",
     "sinhala": "ඨ",
-    "index": 25,
+    "index": 33,
     "count": 6
   },
   {
     "folder": "THA - ථ",
     "phonetic": "THA",
     "sinhala": "ථ",
-    "index": 26,
+    "index": 34,
     "count": 8
   },
   {
     "folder": "U - උ",
     "phonetic": "U",
     "sinhala": "උ",
-    "index": 27,
+    "index": 35,
     "count": 16
+  },
+  {
+    "folder": "VA - ව",
+    "phonetic": "VA",
+    "sinhala": "ව",
+    "index": 36,
+    "count": 32
+  },
+  {
+    "folder": "YA - ය",
+    "phonetic": "YA",
+    "sinhala": "ය",
+    "index": 37,
+    "count": 33
   }
 ]

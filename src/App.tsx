@@ -19,6 +19,8 @@ const AdminRegister = lazy(() => import('./pages/AdminRegister'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const ImageGalleryPage = lazy(() => import('./pages/ImageGalleryPage'));
+const VideoGalleryPage = lazy(() => import('./pages/VideoGalleryPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const IntroductionPage = lazy(() => import('./pages/IntroductionPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
@@ -58,6 +60,9 @@ function App() {
             <Route path="/introduction" element={<IntroductionPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/services" element={<ServicesPage />} />
+            <Route path="/gallery" element={<ImageGalleryPage />} />
+            <Route path="/gallery/images" element={<ImageGalleryPage />} />
+            <Route path="/gallery/videos" element={<VideoGalleryPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
             <Route path="/admin/login" element={<AdminLogin />} />

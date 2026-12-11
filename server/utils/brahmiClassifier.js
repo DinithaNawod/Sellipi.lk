@@ -458,35 +458,109 @@ function mergeFragmentBoxes(boxes) {
   return merged;
 }
 
+function detectEstampageBand(gray, width, height, rawComponents) {
+  // Detect a classic epigraphy ink-rubbing (estampage): a wide solid dark strip on a white page
+  // containing white carved Brahmi letters inside it (e.g. Inscriptions of Ceylon plates like 869.jpg).
+  let bestBand = null;
+  for (const c of rawComponents) {
+    const bw = c.x1 - c.x0;
+    const bh = c.y1 - c.y0;
+    const fillRatio = c.area / Math.max(1, bw * bh);
+    if (bw >= width * 0.35 && bh >= 24 && bw / bh >= 1.8 && fillRatio >= 0.4) {
+      if (!bestBand || c.area > bestBand.area) {
+        bestBand = c;
+      }
+    }
+  }
+  if (!bestBand) return null;
+
+  const bx0 = bestBand.x0;
+  const by0 = bestBand.y0;
+  const bw = bestBand.x1 - bestBand.x0;
+  const bh = bestBand.y1 - bestBand.y0;
+
+  // Build an inverted grayscale buffer for the band interior (white carved strokes -> black ink)
+  const bandGray = new Uint8Array(bw * bh);
+  for (let y = 0; y < bh; y++) {
+    const srcRow = (by0 + y) * width + bx0;
+    const dstRow = y * bw;
+    for (let x = 0; x < bw; x++) {
+      bandGray[dstRow + x] = 255 - gray[srcRow + x];
+    }
+  }
+
+  const bandOtsu = otsuThresholdGray(bandGray);
+  const bandThresh = Math.min(200, Math.max(90, bandOtsu));
+  const innerRaw = findConnectedComponents(bandGray, bw, bh, bandThresh);
+
+  // Filter out jagged white notches touching the outer perimeter of the black rubbing strip
+  // and tiny rock-grain pinholes.
+  const minGlyphH = Math.max(8, Math.round(bh * 0.18));
+  const innerGlyphs = innerRaw.filter((g) => {
+    const gw = g.x1 - g.x0;
+    const gh = g.y1 - g.y0;
+    const touchesPerimeter = g.x0 <= 1 || g.y0 <= 1 || g.x1 >= bw - 1 || g.y1 >= bh - 1;
+    if (touchesPerimeter) return false;
+    return gh >= minGlyphH && gw >= 3 && gw <= bh * 2.2;
+  });
+
+  if (innerGlyphs.length < 2) return null;
+
+  // Prepare an inverted full-size grayscale buffer for clean black-on-white glyph cropping
+  const invertedFull = new Uint8Array(width * height).fill(255);
+  for (let y = 0; y < bh; y++) {
+    const dstRow = (by0 + y) * width + bx0;
+    const srcRow = y * bw;
+    for (let x = 0; x < bw; x++) {
+      invertedFull[dstRow + x] = bandGray[srcRow + x];
+    }
+  }
+
+  const shifted = innerGlyphs.map((g) => ({
+    x0: bx0 + g.x0,
+    y0: by0 + g.y0,
+    x1: bx0 + g.x1,
+    y1: by0 + g.y1,
+    area: g.area,
+  }));
+
+  return { activeGray: invertedFull, components: shifted };
+}
+
 function segmentGlyphBoxes(gray, width, height, mode = 'auto') {
   const fullBox = computeFullInkBbox(gray, width, height, 235);
   if (!fullBox) {
-    return { mode: 'single', lines: [] };
+    return { mode: 'single', lines: [], activeGray: gray };
   }
 
   if (mode === 'single') {
-    return { mode: 'single', lines: [[fullBox]] };
+    return { mode: 'single', lines: [[fullBox]], activeGray: gray };
   }
 
   const otsu = otsuThresholdGray(gray);
   const segThreshold = Math.min(235, Math.max(110, otsu));
   const rawComponents = findConnectedComponents(gray, width, height, segThreshold);
 
-  if (rawComponents.length <= 1) {
-    return { mode: 'single', lines: [[fullBox]] };
+  // Check for white-on-black ink rubbing (estampage) inside a white page
+  const estampage = detectEstampageBand(gray, width, height, rawComponents);
+  const activeGray = estampage ? estampage.activeGray : gray;
+  const workingComponents = estampage ? estampage.components : rawComponents;
+
+  if (workingComponents.length <= 1) {
+    return { mode: 'single', lines: [[fullBox]], activeGray };
   }
 
-  const merged = mergeFragmentBoxes(rawComponents);
+  const merged = mergeFragmentBoxes(workingComponents);
   if (merged.length <= 1) {
-    return { mode: 'single', lines: [[fullBox]] };
+    return { mode: 'single', lines: [[fullBox]], activeGray };
   }
 
   // Protect single cropped glyphs with detached strokes (e.g., Early Brahmi 'I - ඉ' 3 dots)
   const fullW = fullBox.x1 - fullBox.x0;
   const fullH = fullBox.y1 - fullBox.y0;
   const aspectRatio = fullW / Math.max(1, fullH);
-  if (mode === 'auto' && merged.length <= 4 && aspectRatio <= 1.45) {
-    return { mode: 'single', lines: [[fullBox]] };
+  if (!estampage && mode === 'auto' && merged.length <= 4 && aspectRatio <= 1.45) {
+    return { mode: 'single', lines: [[fullBox]], activeGray };
   }
 
   // Group boxes into horizontal reading lines
@@ -517,10 +591,10 @@ function segmentGlyphBoxes(gray, width, height, mode = 'auto') {
   // Cap extreme noisy photos to top 80 largest components to avoid runaway latency
   const totalCount = lines.reduce((sum, l) => sum + l.length, 0);
   if (totalCount > 80) {
-    return { mode: 'single', lines: [[fullBox]] };
+    return { mode: 'single', lines: [[fullBox]], activeGray };
   }
 
-  return { mode: 'multi', lines };
+  return { mode: 'multi', lines, activeGray };
 }
 
 function cropBoxToTensorSlice(gray, imgW, box, imgSize = IMG_SIZE, marginRatio = MARGIN_RATIO) {
@@ -615,7 +689,7 @@ export async function classifyBrahmiImage(imagePath, options = {}) {
   const img = await loadImage(fs.readFileSync(imagePath));
   const { gray, width, height } = loadGrayscaleOnWhite(img);
 
-  const { mode, lines } = segmentGlyphBoxes(gray, width, height, options.mode || 'auto');
+  const { mode, lines, activeGray } = segmentGlyphBoxes(gray, width, height, options.mode || 'auto');
   const flatBoxes = [];
   const lineRanges = [];
 
@@ -640,7 +714,7 @@ export async function classifyBrahmiImage(imagePath, options = {}) {
   const planeSize = IMG_SIZE * IMG_SIZE;
   const batchData = new Float32Array(batchSize * planeSize);
   for (let i = 0; i < batchSize; i++) {
-    const slice = cropBoxToTensorSlice(gray, width, flatBoxes[i], IMG_SIZE, MARGIN_RATIO);
+    const slice = cropBoxToTensorSlice(activeGray, width, flatBoxes[i], IMG_SIZE, MARGIN_RATIO);
     batchData.set(slice, i * planeSize);
   }
 

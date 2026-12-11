@@ -4,7 +4,6 @@ import {
   ImagePlus,
   Languages,
   ScanText,
-  Sparkles,
   X,
   Copy,
   Check,
@@ -16,6 +15,7 @@ import {
   Camera,
   SwitchCamera,
   Aperture,
+  ShieldAlert,
 } from 'lucide-react';
 import { translateImageFile, translateDetectedText, getApiErrorMessage } from '../services/api';
 import type { ImageTranslateResult, OcrEngineMode } from '../services/api';
@@ -258,7 +258,6 @@ export default function TranslatePage() {
   return (
     <main className="translate-page">
       <section className="translate-hero">
-        <p><Sparkles fill="currentColor" />{t('AI-POWERED TOOL')}</p>
         <h1>{t('Translate an Inscription')}</h1>
       </section>
       <div className="translate-content content-width">
@@ -418,6 +417,13 @@ export default function TranslatePage() {
             </div>
           )}
           {error && <p className="inline-alert" role="alert"><AlertCircle />{error}</p>}
+          <p className="translate-disclaimer" role="note">
+            <ShieldAlert />
+            <span>
+              <strong>{t('Disclaimer')}:</strong>{' '}
+              {t('Automated character recognition and translation are provided for educational and preliminary research assistance only. Weathered stone, lighting, or uncommon script variants may affect accuracy — please verify readings against published epigraphic sources or consult an epigraphist.')}
+            </span>
+          </p>
         </div>
 
         {result && (
@@ -532,6 +538,14 @@ export default function TranslatePage() {
                 )}
               </div>
             </section>
+
+            <p className="translate-disclaimer results-disclaimer" role="note">
+              <ShieldAlert />
+              <span>
+                <strong>{t('Disclaimer')}:</strong>{' '}
+                {t('The detected text and translation above are automated approximations and may contain inaccuracies. Always cross-check historical readings with verified archaeological records before academic citation.')}
+              </span>
+            </p>
 
             <button className="secondary-button translate-another" onClick={reset}>
               <ImagePlus />{t('Translate Another Image')}

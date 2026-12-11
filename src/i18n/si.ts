@@ -69,6 +69,20 @@ export const siTranslations: Record<string, string> = {
   'MEDIA CENTER': 'මාධ්‍ය මධ්‍යස්ථානය',
   'Photo Gallery': 'ඡායාරූප ගැලරිය',
   'Video Gallery': 'වීඩියෝ ගැලරිය',
+  'All Photos': 'සියලුම ඡායාරූප',
+  'Heritage Sites': 'උරුම ස්ථාන',
+  'Inscription Photos': 'සෙල්ලිපි ඡායාරූප',
+  'Search photos by site, title, or script…': 'ස්ථානය, නම හෝ අක්ෂර අනුව ඡායාරූප සොයන්න…',
+  'Loading archive photos…': 'සංරක්ෂණාගාර ඡායාරූප පූරණය වෙමින් පවතී…',
+  'No matching photos found.': 'ගැළපෙන ඡායාරූප හමු නොවීය.',
+  'View Inscription': 'සෙල්ලිපිය බලන්න',
+  'Featured': 'විශේෂිත',
+  'Brahmi Script': 'බ්‍රාහ්මී අක්ෂර',
+  'Watch Related Documentaries': 'අදාළ වාර්තා චිත්‍රපට නරඹන්න',
+  'Upload a video in Admin → Site Content or explore related heritage documentaries on YouTube.':
+    'Admin → Site Content හරහා වීඩියෝවක් upload කරන්න හෝ YouTube හි අදාළ උරුම වාර්තා චිත්‍රපට නරඹන්න.',
+  "Watch heritage reels, site walkthroughs, and epigraphy documentaries highlighting Sri Lanka's ancient Brahmi and Sinhala stone inscriptions.":
+    'ශ්‍රී ලංකාවේ පුරාණ බ්‍රාහ්මී සහ සිංහල ශිලා ලේඛන පිළිබඳ උරුම වීඩියෝ සහ වාර්තා චිත්‍රපට නරඹන්න.',
   'Copyright © 2025 – Sellipi.lk | All Right Reserved': 'ප්‍රකාශන හිමිකම © 2025 – Sellipi.lk | සියලුම හිමිකම් ඇවිරිණි',
 
   // About Us
@@ -283,6 +297,11 @@ export const siTranslations: Record<string, string> = {
   'Camera permission was denied. Allow camera access in your browser settings and try again.': 'කැමරා අවසරය ප්‍රතික්ෂේප විය. බ්‍රව්සර් සැකසුම් වලින් කැමරා අවසරය ලබා දී නැවත උත්සාහ කරන්න.',
   'No camera was found on this device.': 'මෙම උපාංගයේ කැමරාවක් හමු නොවීය.',
   'Unable to start the camera. Close other apps using the camera and try again.': 'කැමරාව ආරම්භ කළ නොහැක. කැමරාව භාවිතා කරන වෙනත් ඇප් වසා නැවත උත්සාහ කරන්න.',
+  'Disclaimer': 'වියාචනය',
+  'Automated character recognition and translation are provided for educational and preliminary research assistance only. Weathered stone, lighting, or uncommon script variants may affect accuracy — please verify readings against published epigraphic sources or consult an epigraphist.':
+    'ස්වයංක්‍රීය අක්ෂර හඳුනාගැනීම සහ පරිවර්තනය අධ්‍යාපනික සහ මූලික පර්යේෂණ සහාය සඳහා පමණක් ලබා දේ. ගෙවී ගිය ගල් මතුපිට, ආලෝකය හෝ දුර්ලභ අක්ෂර හැඩතල නිසා නිරවද්‍යතාවය වෙනස් විය හැක — කරුණාකර ප්‍රකාශිත ශිලා ලේඛන මූලාශ්‍ර හෝ පුරාවිද්‍යා විශේෂඥයෙකු මගින් තහවුරු කරගන්න.',
+  'The detected text and translation above are automated approximations and may contain inaccuracies. Always cross-check historical readings with verified archaeological records before academic citation.':
+    'ඉහත හඳුනාගත් පෙළ සහ පරිවර්තනය ස්වයංක්‍රීය ඇස්තමේන්තු වන අතර දෝෂ තිබිය හැක. අධ්‍යයන උපුටා දැක්වීම් සඳහා භාවිතා කිරීමට පෙර සැමවිටම තහවුරු කළ පුරාවිද්‍යා වාර්තා සමඟ සසඳා බලන්න.',
   'Auto / Unknown': 'ස්වයංක්‍රීය / නොදන්නා',
   'Translate Inscription': 'සෙල්ලිපිය පරිවර්තනය කරන්න',
   'Detected Text': 'හඳුනාගත් පෙළ',

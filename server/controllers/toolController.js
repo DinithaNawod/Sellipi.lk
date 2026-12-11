@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import { processImage } from '../utils/imageProcessor.js';
 import { runOcr } from '../utils/ocrEngine.js';
 import { getBrahmiModelInfo } from '../utils/brahmiClassifier.js';
-import { translateText, translateUiTexts } from '../utils/translator.js';
+import { translateText, translateUiTexts, hasAnyLlmConfigured } from '../utils/translator.js';
 import TranslationCache from '../models/TranslationCache.js';
 
 const memoryTranslationCache = new Map();
@@ -184,9 +184,9 @@ export const translateBatch = async (req, res, next) => {
       }
     }
 
-    // 3. Call Gemini ONCE for all uncached texts, then permanently store in MongoDB
+    // 3. Call LLM ONCE for all uncached texts, then permanently store in MongoDB
     let translatedCount = 0;
-    if (needLlm.length > 0 && process.env.GEMINI_API_KEY) {
+    if (needLlm.length > 0 && hasAnyLlmConfigured()) {
       try {
         const results = await translateUiTexts(
           needLlm.map((item) => item.text),

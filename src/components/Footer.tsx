@@ -18,7 +18,7 @@ export default function Footer() {
         <a href={value('contact_facebook')} target="_blank" rel="noreferrer" className="facebook-link" aria-label="Facebook">{t("f")}</a>
       </div>
       <div className="footer-panel footer-links"><h2>{t("OTHER LINKS")}</h2><nav aria-label="Footer navigation">{navigation.slice(1).map(item => <Link key={item.to} to={item.to}>{t(item.label)}</Link>)}</nav></div>
-      <div className="footer-panel footer-links"><h2>{t("MEDIA CENTER")}</h2><nav aria-label="Media center"><Link to="/#notices">{t("Special Notice")}</Link><Link to="/#events">{t("Events")}</Link><Link to="/services#gallery">{t("Photo Gallery")}</Link><span>{t("Video Gallery")}</span></nav></div>
+      <div className="footer-panel footer-links"><h2>{t("MEDIA CENTER")}</h2><nav aria-label="Media center"><Link to="/#notices">{t("Special Notice")}</Link><Link to="/#events">{t("Events")}</Link><Link to="/gallery/images">{t("Photo Gallery")}</Link><Link to="/gallery/videos">{t("Video Gallery")}</Link></nav></div>
     </div></div>
     <div className="copyright">{t("Copyright © 2025 – Sellipi.lk | All Right Reserved")}</div>
   </footer>;

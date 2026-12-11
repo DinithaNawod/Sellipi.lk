@@ -7,13 +7,16 @@ import type { Inscription } from '../services/api';
 import { formatLocation } from '../utils/formatters';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import markerUrl from 'leaflet/dist/images/marker-icon.png';
+import markerRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
+import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 
-// Fix default marker icon paths broken by bundlers
+// Use locally bundled Leaflet marker icons instead of external CDN
 delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  iconRetinaUrl: markerRetinaUrl,
+  iconUrl: markerUrl,
+  shadowUrl,
 });
 
 export default function MapView() {
@@ -28,9 +31,18 @@ export default function MapView() {
       .finally(() => setLoading(false));
   }, []);
 
-  const mapped = inscriptions.filter(
-    (i) => i.location.coordinates.lat !== null && i.location.coordinates.lng !== null
-  );
+  const mapped = inscriptions.filter((i) => {
+    const lat = i.location?.coordinates?.lat;
+    const lng = i.location?.coordinates?.lng;
+    return (
+      lat !== null &&
+      lat !== undefined &&
+      lng !== null &&
+      lng !== undefined &&
+      Number.isFinite(Number(lat)) &&
+      Number.isFinite(Number(lng))
+    );
+  });
 
   if (loading) {
     return (
@@ -77,11 +89,12 @@ export default function MapView() {
       </div>
 
       {/* Map */}
-      <div className="flex-1 min-h-[60vh]">
+      <div className="w-full h-[74vh] min-h-[520px] relative border-t border-stone-200">
         <MapContainer
           center={[7.8731, 80.7718]} // Centre of Sri Lanka
           zoom={8}
-          style={{ height: '100%', width: '100%' }}
+          scrollWheelZoom
+          style={{ height: '100%', width: '100%', minHeight: '520px' }}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -90,7 +103,7 @@ export default function MapView() {
           {mapped.map((ins) => (
             <Marker
               key={ins._id}
-              position={[ins.location.coordinates.lat!, ins.location.coordinates.lng!]}
+              position={[Number(ins.location.coordinates.lat), Number(ins.location.coordinates.lng)]}
             >
               <Popup>
                 <div className="min-w-[180px]">

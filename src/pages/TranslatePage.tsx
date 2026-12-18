@@ -43,6 +43,7 @@ export default function TranslatePage() {
   const [cropToGuide, setCropToGuide] = useState(true);
 
   const fileInput = useRef<HTMLInputElement>(null);
+  const nativeCameraInput = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -123,7 +124,28 @@ export default function TranslatePage() {
     if (loading) return;
     setError('');
     setResult(null);
+    // On iPhone/mobile over plain HTTP Wi-Fi (non-HTTPS), Safari hides getUserMedia.
+    // Automatically open the device's native rear camera instead of showing an error!
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      nativeCameraInput.current?.click();
+      return;
+    }
     setCameraOpen(true);
+  }
+
+  async function handleNativeCameraCapture(next?: File) {
+    if (!next || loading) return;
+    if (next.size > 10 * 1024 * 1024) {
+      setError('Image is larger than 10 MB. Please choose a smaller file.');
+      return;
+    }
+    requestIdRef.current++;
+    setFile(next);
+    setPreview(URL.createObjectURL(next));
+    setResult(null);
+    setTranslating(false);
+    setError('');
+    await runRecognitionForFile(next, script, ocrEngine);
   }
 
   function closeCamera() {
@@ -269,6 +291,19 @@ export default function TranslatePage() {
             onChange={(event) => selectFile(event.target.files?.[0])}
             className="sr-only"
             aria-label="Choose an inscription photograph"
+          />
+          <input
+            ref={nativeCameraInput}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={(event) => {
+              const captured = event.target.files?.[0];
+              event.target.value = '';
+              void handleNativeCameraCapture(captured);
+            }}
+            className="sr-only"
+            aria-label="Take a photo with phone camera"
           />
 
           {cameraOpen ? (
